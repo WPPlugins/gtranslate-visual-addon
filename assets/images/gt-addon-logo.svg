@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 100" width="400" height="100">
+  <style>
+    .heavy { font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 60px; fill: #000000; }
+  </style>
+  <text x="10" y="70" class="heavy">GT</text>
+  <text x="105" y="70" class="heavy">|</text>
+  <text x="130" y="70" class="heavy">Addon</text>
+</svg>
