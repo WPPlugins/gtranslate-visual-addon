@@ -918,7 +918,7 @@
                         ${i18n.modal_feat4}<br>
                         ${i18n.modal_feat5}
                     </p>
-                    <a href="https://tuwebmaster.com.ar/" target="_blank" style="display:inline-block;background:#DD5656;color:#FFF;padding:14px 28px;border-radius:8px;text-decoration:none;font-weight:600;font-family:Inter,sans-serif;font-size:16px;box-shadow:0 4px 12px rgba(221,86,86,0.3);transition:all 0.2s;">${i18n.modal_btn}</a>
+                    <a href="https://tuwebmaster.com.ar/product/gtranslate-addon-pro/" target="_blank" style="display:inline-block;background:#DD5656;color:#FFF;padding:14px 28px;border-radius:8px;text-decoration:none;font-weight:600;font-family:Inter,sans-serif;font-size:16px;box-shadow:0 4px 12px rgba(221,86,86,0.3);transition:all 0.2s;">${i18n.modal_btn}</a>
                 </div>
             </div>
         `;

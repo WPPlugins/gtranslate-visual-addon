@@ -21,7 +21,7 @@ if (!is_array($gt_addon_containers)) $gt_addon_containers = [];
         </p>
         <p style="font-size:12px; color:#888; margin:0;">
             <?php esc_html_e('It allows you to define custom CSS selectors so GTranslate can reach text inside sliders, Elementor widgets, and other page builders.', 'gtranslate-visual-addon'); ?>
-            <a href="https://tuwebmaster.com.ar/precios" target="_blank" rel="noopener" style="color:#2F67CA;"><?php esc_html_e('Learn more →', 'gtranslate-visual-addon'); ?></a>
+            <a href="https://tuwebmaster.com.ar/product/gtranslate-addon-pro/" target="_blank" rel="noopener" style="color:#2F67CA;"><?php esc_html_e('Learn more →', 'gtranslate-visual-addon'); ?></a>
         </p>
     </div>
 

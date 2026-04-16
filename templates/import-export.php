@@ -82,7 +82,7 @@ $gt_addon_csv_n      = isset($_GET['gt_csv_n']) ? (int) sanitize_text_field(wp_u
         <p><?php esc_html_e('The CSV import/export workflow is available in GTranslate Visual Addon Pro, a separate premium plugin by Tu Web Master.', 'gtranslate-visual-addon'); ?></p>
         <p style="font-size:12px; color:#888; margin:0;">
             <?php esc_html_e('It allows you to manage hundreds of translations in a spreadsheet and upload them in seconds.', 'gtranslate-visual-addon'); ?>
-            <a href="https://tuwebmaster.com.ar/precios" target="_blank" rel="noopener" style="color:#2F67CA;"><?php esc_html_e('Learn more →', 'gtranslate-visual-addon'); ?></a>
+            <a href="https://tuwebmaster.com.ar/product/gtranslate-addon-pro/" target="_blank" rel="noopener" style="color:#2F67CA;"><?php esc_html_e('Learn more →', 'gtranslate-visual-addon'); ?></a>
         </p>
     </div>
 

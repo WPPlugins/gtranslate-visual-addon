@@ -3,7 +3,7 @@ Contributors: tuwebmaster
 Tags: gtranslate, gtranslate addon, translate override, visual translator, manual translation
 Requires at least: 6.0
 Tested up to: 6.9
-Stable tag: 3.4.1
+Stable tag: 3.4.2
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -42,7 +42,7 @@ The **Pro Version** is a separate plugin that offers additional features for GTr
 - **CSV Import/Export**: Manage thousands of translations in Excel and upload them in seconds.
 - **SEO Title & Meta Translation**: Translate your `<title>` and `<meta description>` tags to rank every language on Google!
 
-👉 **[Discover GT Visual Translator Addon Pro here](https://tuwebmaster.com.ar/pro)**
+👉 **[Discover GT Visual Translator Addon Pro here](https://tuwebmaster.com.ar/product/gtranslate-addon-pro/)**
 
 *(Note: This is an independent addon designed to enhance GTranslate. You must have the core GTranslate plugin installed and active for this to work).*
 
@@ -66,7 +66,7 @@ Absolutely! That is one of our main features. If GTranslate's automatic translat
 The Lite (Free) version of GTranslate Visual Addon is designed to be a complete solution for users who need to fix a handful of specific translation errors on small sites. Its scope is intentionally set to provide a fully functional experience within these parameters.
 
 = How can I get unlimited translations, multiple languages, and CSV Support? =
-These professional features are available in the separate GTranslate Visual Addon Pro plugin. [Click here to learn more about the Pro Version](https://tuwebmaster.com.ar/pro).
+These professional features are available in the separate GTranslate Visual Addon Pro plugin. [Click here to learn more about the Pro Version](https://tuwebmaster.com.ar/product/gtranslate-addon-pro/).
 
 == Screenshots ==
 
@@ -76,7 +76,10 @@ These professional features are available in the separate GTranslate Visual Addo
 
 == Changelog ==
 
-= 3.4.1 =
+= 3.4.2 =
+* Se actualizaron las URL referentes al producto en su versión Pro.
+
+= 1.0.0 =
 * Initial public release on the WordPress Repository.
 * Added visual frontend string capturer.
 * Integrated base GTranslate bridging system.

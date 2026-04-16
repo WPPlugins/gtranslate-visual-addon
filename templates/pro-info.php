@@ -58,7 +58,7 @@ if (!defined('ABSPATH')) exit;
             </table>
             <div style="padding:32px; background:#F8FAFC; text-align:center;">
                 <h3 style="margin-top:0; font-size:20px; color:#222; margin-bottom:20px;"><?php esc_html_e('Need more? Try GTranslate Visual Addon Pro — a separate plugin with extended features.', 'gtranslate-visual-addon'); ?></h3>
-                <a href="https://tuwebmaster.com.ar/" target="_blank" style="display:inline-flex; align-items:center; gap:8px; background:#DD5656; color:#FFF; padding:16px 32px; border-radius:8px; text-decoration:none; font-weight:600; font-family:Inter,sans-serif; font-size:18px; box-shadow:0 4px 15px rgba(221,86,86,0.3); transition:all 0.2s;">
+                <a href="https://tuwebmaster.com.ar/product/gtranslate-addon-pro/" target="_blank" style="display:inline-flex; align-items:center; gap:8px; background:#DD5656; color:#FFF; padding:16px 32px; border-radius:8px; text-decoration:none; font-weight:600; font-family:Inter,sans-serif; font-size:18px; box-shadow:0 4px 15px rgba(221,86,86,0.3); transition:all 0.2s;">
                     <?php esc_html_e('Discover GTranslate Visual Addon Pro 🛒', 'gtranslate-visual-addon'); ?>
                 </a>
                 <p style="margin-top:16px; font-size:13px; color:#888;"><?php esc_html_e('GTranslate Visual Addon Pro is sold and distributed by Tu Web Master, independently from WordPress.org.', 'gtranslate-visual-addon'); ?></p>
