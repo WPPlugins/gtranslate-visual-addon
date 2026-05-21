@@ -106,6 +106,9 @@ function gt_addon_ajax_save_translation()
 
     $translations[$original] = $translated;
     $updated = update_option($option_name, $translations);
+    if ($updated && function_exists('gt_addon_review_notice_increment_saved_count')) {
+        gt_addon_review_notice_increment_saved_count();
+    }
 
     gt_addon_write_log('INFO', 'ajax-save', 'Traducción guardada/actualizada', [
         'lang' => $lang,

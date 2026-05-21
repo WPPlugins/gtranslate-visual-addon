@@ -118,6 +118,12 @@ function gt_addon_render_page()
                 </div>
             </header>
 
+            <?php
+            if (function_exists('gt_addon_maybe_render_review_notice')) {
+                gt_addon_maybe_render_review_notice();
+            }
+            ?>
+
             <!-- ===== SECTION 2: CONTROL STRIP ===== -->
             <section class="gt-control-strip">
                 <div class="gt-control-strip-left">

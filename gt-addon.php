@@ -4,7 +4,7 @@
  * Plugin Name: GTranslate Visual Addon
  * Plugin URI: https://tuwebmaster.com.ar/product/gtranslate-addon-pro/
  * Description: Visual frontend translation editor that expands GTranslate capabilities. Select any text on your website and translate it in real-time. This is the free and limited version.
- * Version: 3.4.2
+ * Version: 3.4.3
  * Author: Tu WebMaster
  * Author URI: https://tuwebmaster.com.ar/
  * License: GPLv2 or later
@@ -16,9 +16,18 @@ if (!defined('ABSPATH')) {
 }
 
 // Define variables globales del Lite
-define('GT_ADDON_VERSION', '3.4.1');
+define('GT_ADDON_VERSION', '3.4.3');
 define('GT_ADDON_PATH', plugin_dir_path(__FILE__));
 define('GT_ADDON_URL', plugin_dir_url(__FILE__));
+
+register_activation_hook(__FILE__, 'gt_addon_register_activation_timestamp');
+
+function gt_addon_register_activation_timestamp()
+{
+    if (false === get_option('gt_addon_activated_at', false)) {
+        add_option('gt_addon_activated_at', time(), '', 'no');
+    }
+}
 
 // NOTE: gt_addon_is_pro() has been removed per WordPress.org plugin review guidelines.
 // Pro version features are sold and served from the author's own site.
@@ -63,6 +72,7 @@ function gt_addon_init()
 
     // Cargar vistas del panel de control
     if (is_admin()) {
+        require_once GT_ADDON_PATH . 'includes/review-notice.php';
         require_once GT_ADDON_PATH . 'includes/admin-page.php';
     }
 }
