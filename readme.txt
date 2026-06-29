@@ -3,7 +3,7 @@ Contributors: tuwebmaster
 Tags: gtranslate, translation, multilingual, manual translation, visual translator
 Requires at least: 6.0
 Tested up to: 7.0
-Stable tag: 3.4.3
+Stable tag: 3.4.4
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -89,6 +89,14 @@ These professional features are available in the separate GTranslate Visual Addo
 3. Live Result - See the custom-translated text immediately override the automatic translation.
 
 == Changelog ==
+
+= 3.4.4 =
+* Redesigned the contextual review invitation with a softer, modern interface aligned with the plugin's brand palette.
+* Added a brief, human message explaining how reviews support continued updates and improvements.
+* Updated the WordPress admin header and review invitation to use the current GTranslate Visual Addon logo.
+* Normalized release file names and line endings for WordPress.org packaging and coding standards.
+* Confirmed compatibility with WordPress 7.0 and GTranslate 3.1.1.
+* Passed the official WordPress Plugin Check with AI analysis enabled and no errors or warnings across General, Plugin Repository, Security, Performance, and Accessibility checks.
 
 = 3.4.3 =
 * Confirmed compatibility with WordPress 7.0.

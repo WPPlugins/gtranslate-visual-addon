@@ -40,6 +40,28 @@
     gap: 12px;
 }
 
+.gt-brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.gt-brand-logo {
+    display: block;
+    width: 52px;
+    height: 52px;
+    border-radius: 11px;
+    object-fit: cover;
+    box-shadow: 0 5px 14px rgba(58, 71, 80, 0.16);
+}
+
+.gt-brand-name {
+    color: #222222;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
 .gt-header h1 {
     font-size: 22px;
     font-weight: 700;
@@ -663,4 +685,209 @@
     color: #333;
     vertical-align: middle;
     word-break: break-word;
+}
+
+/* =====================================================
+   CONTEXTUAL REVIEW INVITATION
+   ===================================================== */
+.gt-addon-review-notice {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: 20px;
+    overflow: hidden;
+    margin: 0;
+    padding: 24px;
+    background: linear-gradient(135deg, #ffffff 0%, #fff8f8 58%, #f3f7ff 100%);
+    border: 1px solid rgba(221, 86, 86, 0.22);
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(58, 71, 80, 0.08);
+}
+
+.gt-addon-review-notice::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: -70px;
+    right: -54px;
+    width: 190px;
+    height: 190px;
+    background: rgba(47, 103, 202, 0.06);
+    border-radius: 50%;
+}
+
+.gt-addon-review-logo {
+    width: 64px;
+    height: 64px;
+    padding: 4px;
+    background: #ffffff;
+    border-radius: 15px;
+    box-shadow: 0 6px 18px rgba(58, 71, 80, 0.14);
+    box-sizing: border-box;
+}
+
+.gt-addon-review-logo img {
+    display: block;
+    width: 56px;
+    height: 56px;
+    border-radius: 11px;
+    object-fit: cover;
+}
+
+.gt-addon-review-content {
+    min-width: 0;
+}
+
+.gt-addon-review-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+    color: #DD5656;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    line-height: 1.4;
+    text-transform: uppercase;
+}
+
+.gt-addon-review-eyebrow .material-symbols-outlined {
+    font-size: 16px;
+    font-variation-settings: 'FILL' 1;
+}
+
+.gt-addon-review-notice h2 {
+    margin: 0 0 8px;
+    padding: 0;
+    color: #222222;
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+.gt-addon-review-notice p {
+    max-width: 720px;
+    margin: 0;
+    color: #58636b;
+    font-size: 13px;
+    line-height: 1.65;
+}
+
+.gt-addon-review-notice .gt-addon-review-human-note {
+    margin-top: 8px;
+    color: #3A4750;
+    font-weight: 500;
+}
+
+.gt-addon-review-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.gt-addon-review-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 38px;
+    padding: 0 16px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+
+.gt-addon-review-button .material-symbols-outlined {
+    font-size: 18px;
+}
+
+.gt-addon-review-button:hover,
+.gt-addon-review-button:focus {
+    transform: translateY(-1px);
+    text-decoration: none;
+}
+
+.gt-addon-review-button-primary {
+    background: #DD5656;
+    color: #ffffff;
+    box-shadow: 0 5px 12px rgba(221, 86, 86, 0.23);
+}
+
+.gt-addon-review-button-primary:hover,
+.gt-addon-review-button-primary:focus {
+    background: #c94b4b;
+    color: #ffffff;
+    box-shadow: 0 7px 16px rgba(221, 86, 86, 0.3);
+}
+
+.gt-addon-review-button-secondary {
+    background: rgba(255, 255, 255, 0.78);
+    border-color: rgba(47, 103, 202, 0.28);
+    color: #2F67CA;
+}
+
+.gt-addon-review-button-secondary:hover,
+.gt-addon-review-button-secondary:focus {
+    background: #ffffff;
+    border-color: #2F67CA;
+    color: #245bb5;
+    box-shadow: 0 5px 12px rgba(47, 103, 202, 0.12);
+}
+
+.gt-addon-review-preferences {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 13px;
+    color: #a5adb3;
+    font-size: 12px;
+}
+
+.gt-addon-review-preferences form {
+    margin: 0;
+}
+
+.gt-addon-review-link {
+    margin: 0;
+    padding: 2px 0;
+    background: transparent;
+    border: 0;
+    color: #727d85;
+    cursor: pointer;
+    font: inherit;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 3px;
+    transition: color 0.18s ease, text-decoration-color 0.18s ease;
+}
+
+.gt-addon-review-link:hover,
+.gt-addon-review-link:focus {
+    color: #2F67CA;
+    text-decoration-color: currentColor;
+}
+
+@media (max-width: 600px) {
+    .gt-addon-review-notice {
+        grid-template-columns: 1fr;
+        gap: 14px;
+        padding: 20px;
+    }
+
+    .gt-addon-review-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .gt-addon-review-button {
+        width: 100%;
+        box-sizing: border-box;
+    }
 }

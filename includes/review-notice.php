@@ -66,31 +66,48 @@ function gt_addon_maybe_render_review_notice()
     $review_url = 'https://wordpress.org/support/plugin/gtranslate-visual-addon/reviews/#new-post';
     $support_url = 'https://wordpress.org/support/plugin/gtranslate-visual-addon/';
 ?>
-    <div class="notice notice-info gt-addon-review-notice" style="margin: 18px 0;">
-        <p><strong><?php esc_html_e('GTranslate Visual Addon helped you fix a translation?', 'gtranslate-visual-addon'); ?></strong></p>
-        <p><?php esc_html_e('A quick WordPress.org review helps other site owners find this plugin. If something did not work as expected, open a support topic and we will review it.', 'gtranslate-visual-addon'); ?></p>
-        <p>
-            <a class="button button-primary" href="<?php echo esc_url($review_url); ?>" target="_blank" rel="noopener noreferrer">
-                <?php esc_html_e('Leave a review', 'gtranslate-visual-addon'); ?>
-            </a>
-            <a class="button" href="<?php echo esc_url($support_url); ?>" target="_blank" rel="noopener noreferrer">
-                <?php esc_html_e('Need help?', 'gtranslate-visual-addon'); ?>
-            </a>
-        </p>
-        <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" style="display:inline;">
-            <?php wp_nonce_field('gt_addon_review_notice_action'); ?>
-            <input type="hidden" name="action" value="gt_addon_review_notice">
-            <input type="hidden" name="gt_addon_review_notice_action" value="remind_later">
-            <button type="submit" class="button-link"><?php esc_html_e('Remind me later', 'gtranslate-visual-addon'); ?></button>
-        </form>
-        <span aria-hidden="true"> | </span>
-        <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" style="display:inline;">
-            <?php wp_nonce_field('gt_addon_review_notice_action'); ?>
-            <input type="hidden" name="action" value="gt_addon_review_notice">
-            <input type="hidden" name="gt_addon_review_notice_action" value="dismiss">
-            <button type="submit" class="button-link"><?php esc_html_e("Don't ask again", 'gtranslate-visual-addon'); ?></button>
-        </form>
-    </div>
+    <aside class="gt-addon-review-notice" aria-labelledby="gt-addon-review-title">
+        <div class="gt-addon-review-logo" aria-hidden="true">
+            <img src="<?php echo esc_url(GT_ADDON_URL . 'assets/images/gt-addon-icon.jpg'); ?>" alt="" width="64" height="64">
+        </div>
+
+        <div class="gt-addon-review-content">
+            <span class="gt-addon-review-eyebrow">
+                <span class="material-symbols-outlined" aria-hidden="true">favorite</span>
+                <?php esc_html_e('A small gesture, a huge boost', 'gtranslate-visual-addon'); ?>
+            </span>
+            <h2 id="gt-addon-review-title"><?php esc_html_e('GTranslate Visual Addon helped you fix a translation?', 'gtranslate-visual-addon'); ?></h2>
+            <p><?php esc_html_e('A quick WordPress.org review helps other site owners find this plugin. If something did not work as expected, open a support topic and we will review it.', 'gtranslate-visual-addon'); ?></p>
+            <p class="gt-addon-review-human-note"><?php esc_html_e('Every review makes a real difference to us. It gives us a wonderful boost of motivation to keep releasing updates and making the plugin better for everyone.', 'gtranslate-visual-addon'); ?></p>
+
+            <div class="gt-addon-review-actions">
+                <a class="gt-addon-review-button gt-addon-review-button-primary" href="<?php echo esc_url($review_url); ?>" target="_blank" rel="noopener noreferrer">
+                    <span class="material-symbols-outlined" aria-hidden="true">rate_review</span>
+                    <?php esc_html_e('Leave a review', 'gtranslate-visual-addon'); ?>
+                </a>
+                <a class="gt-addon-review-button gt-addon-review-button-secondary" href="<?php echo esc_url($support_url); ?>" target="_blank" rel="noopener noreferrer">
+                    <span class="material-symbols-outlined" aria-hidden="true">forum</span>
+                    <?php esc_html_e('Need help?', 'gtranslate-visual-addon'); ?>
+                </a>
+            </div>
+
+            <div class="gt-addon-review-preferences">
+                <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+                    <?php wp_nonce_field('gt_addon_review_notice_action'); ?>
+                    <input type="hidden" name="action" value="gt_addon_review_notice">
+                    <input type="hidden" name="gt_addon_review_notice_action" value="remind_later">
+                    <button type="submit" class="gt-addon-review-link"><?php esc_html_e('Remind me later', 'gtranslate-visual-addon'); ?></button>
+                </form>
+                <span aria-hidden="true">&bull;</span>
+                <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+                    <?php wp_nonce_field('gt_addon_review_notice_action'); ?>
+                    <input type="hidden" name="action" value="gt_addon_review_notice">
+                    <input type="hidden" name="gt_addon_review_notice_action" value="dismiss">
+                    <button type="submit" class="gt-addon-review-link"><?php esc_html_e("Don't ask again", 'gtranslate-visual-addon'); ?></button>
+                </form>
+            </div>
+        </div>
+    </aside>
 <?php
 }
 

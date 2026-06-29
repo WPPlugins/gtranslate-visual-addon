@@ -105,12 +105,9 @@ function gt_addon_render_page()
 
             <!-- ===== SECTION 1: HEADER ===== -->
             <header class="gt-header">
-                <div style="display:flex; align-items:center; gap:14px;">
-                    <svg fill="none" height="52" viewBox="0 0 52 52" width="52" xmlns="http://www.w3.org/2000/svg">
-                        <rect fill="#DD5656" height="52" rx="10" width="52"></rect>
-                        <path d="M16 16H36M26 16V36" stroke="white" stroke-linecap="round" stroke-width="3.5"></path>
-                    </svg>
-                    <span style="font-family:Inter,sans-serif; font-size:20px; font-weight:700; color:#222; line-height:1.2;">GTranslate<br>Visual Addon</span>
+                <div class="gt-brand">
+                    <img class="gt-brand-logo" src="<?php echo esc_url(GT_ADDON_URL . 'assets/images/gt-addon-icon.jpg'); ?>" alt="" width="52" height="52">
+                    <span class="gt-brand-name">GTranslate<br>Visual Addon</span>
                 </div>
                 <div>
                     <h1><?php esc_html_e('Custom Translations', 'gtranslate-visual-addon'); ?></h1>
