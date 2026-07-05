@@ -67,6 +67,10 @@ function gt_addon_render_pro_info()
 function gt_addon_render_page()
 {
     $available_languages = gt_addon_get_languages();
+    $telemetry_settings = GT_Addon_Telemetry::get_settings();
+    $website_url = 'https://tuwebmaster.com.ar/';
+    $whatsapp_url = 'https://wa.me/593544579655';
+    $privacy_url = 'https://tuwebmaster.com.ar/politica-privacidad/';
 
     // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- $_GET['lang'] is used strictly for safe view navigation.
     $lang_param = isset($_GET['lang']) ? sanitize_text_field(wp_unslash($_GET['lang'])) : '';
@@ -120,6 +124,9 @@ function gt_addon_render_page()
                 gt_addon_maybe_render_review_notice();
             }
             ?>
+
+            <div class="gt-admin-layout">
+                <main class="gt-admin-main">
 
             <!-- ===== SECTION 2: CONTROL STRIP ===== -->
             <section class="gt-control-strip">
@@ -177,6 +184,43 @@ function gt_addon_render_page()
                 }
                 ?>
             </section>
+
+                </main>
+
+                <aside class="gt-admin-aside">
+                    <section class="gt-sidebar-card gt-services-card">
+                        <span class="material-symbols-outlined" aria-hidden="true">handyman</span>
+                        <h2><?php esc_html_e('Professional WordPress services', 'gtranslate-visual-addon'); ?></h2>
+                        <p><?php esc_html_e('Web design, custom development, maintenance plans, performance improvements, and technical support from Tu WebMaster.', 'gtranslate-visual-addon'); ?></p>
+                        <div class="gt-sidebar-actions">
+                            <a class="button button-primary" href="<?php echo esc_url($website_url); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e('Visit Tu WebMaster', 'gtranslate-visual-addon'); ?></a>
+                            <a class="button" href="<?php echo esc_url($whatsapp_url); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e('WhatsApp support', 'gtranslate-visual-addon'); ?></a>
+                        </div>
+                    </section>
+
+                    <section class="gt-sidebar-card gt-telemetry-card">
+                        <span class="material-symbols-outlined" aria-hidden="true">monitoring</span>
+                        <h2><?php esc_html_e('Help improve GTranslate Visual Addon', 'gtranslate-visual-addon'); ?></h2>
+                        <p><?php esc_html_e('Optional anonymous telemetry helps prioritize compatibility and product improvements. Disabled by default.', 'gtranslate-visual-addon'); ?></p>
+                        <form method="post" action="options.php">
+                            <?php settings_fields(GT_Addon_Telemetry::SETTINGS_GROUP); ?>
+                            <label class="gt-telemetry-consent">
+                                <input type="checkbox" name="<?php echo esc_attr(GT_Addon_Telemetry::SETTINGS_OPTION); ?>[enabled]" value="1" <?php checked(!empty($telemetry_settings['enabled'])); ?>>
+                                <span>
+                                    <strong><?php esc_html_e('I consent to anonymous weekly telemetry.', 'gtranslate-visual-addon'); ?></strong>
+                                    <small><?php esc_html_e('Shared: random installation ID, WordPress/PHP/plugin versions, locale, translation and configured-language counts, plus compatibility flags for GTranslate, Pro, Elementor, and WooCommerce.', 'gtranslate-visual-addon'); ?></small>
+                                </span>
+                            </label>
+                            <div class="gt-telemetry-details">
+                                <p><strong><?php esc_html_e('Never shared:', 'gtranslate-visual-addon'); ?></strong> <?php esc_html_e('site URL, users, visitors, translation text, container selectors, license data, or browser user agents.', 'gtranslate-visual-addon'); ?></p>
+                                <p><?php esc_html_e('Sent weekly to tuwebmaster.com.ar; retained up to 180 days. Disabling requests remote deletion.', 'gtranslate-visual-addon'); ?></p>
+                                <p><a href="<?php echo esc_url($privacy_url); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e('Privacy policy', 'gtranslate-visual-addon'); ?></a></p>
+                            </div>
+                            <?php submit_button(__('Save telemetry preference', 'gtranslate-visual-addon'), 'secondary', 'submit', false); ?>
+                        </form>
+                    </section>
+                </aside>
+            </div>
 
         </div><!-- /.gt-app -->
     </div><!-- /.wrap -->

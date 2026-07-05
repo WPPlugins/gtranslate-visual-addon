@@ -1,9 +1,9 @@
 === GTranslate Visual Addon ===
 Contributors: tuwebmaster
 Tags: gtranslate, translation, multilingual, manual translation, visual translator
-Requires at least: 6.0
+Requires at least: 6.5
 Tested up to: 7.0
-Stable tag: 3.4.4
+Stable tag: 3.5.0
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -82,6 +82,27 @@ The free version supports up to 10 visual text overrides for 1 target language. 
 = How can I get unlimited translations, multiple languages, and CSV Support? =
 These professional features are available in the separate GTranslate Visual Addon Pro plugin. [Click here to learn more about the Pro Version](https://tuwebmaster.com.ar/product/gtranslate-addon-pro/).
 
+== External services ==
+
+GTranslate Visual Addon includes optional anonymous telemetry for compatibility and product-improvement decisions. It is disabled by default. No telemetry request occurs unless an administrator explicitly enables it and saves the preference.
+
+When enabled, one request per week is sent to `https://tuwebmaster.com.ar/wp-json/tuwebmaster/v1/telemetry` containing a random installation identifier, WordPress/PHP/plugin versions, locale, translation and configured-language counts, and yes/no compatibility flags for GTranslate, GTranslate Visual Addon Pro, Elementor, and WooCommerce.
+
+Telemetry never includes the site URL, administrator or visitor details, translation text, container selectors, license data, or browser user-agent strings. Tu WebMaster stores a one-way hash of the random identifier and retains records for up to 180 days. Source IP is not stored in the telemetry database; standard hosting security logs may process it under the privacy policy.
+
+Disabling telemetry stops future requests and sends a deletion request for that installation record. Uninstalling the plugin does the same when telemetry was enabled.
+
+Service provider: [Tu WebMaster](https://tuwebmaster.com.ar/)
+
+Privacy policy: [Tu WebMaster Privacy Policy](https://tuwebmaster.com.ar/politica-privacidad/)
+
+== Professional services and support ==
+
+Tu WebMaster provides web design, custom WordPress development, maintenance plans, performance improvements, and technical support. Optional links appear only on this plugin's administration page.
+
+* [Visit Tu WebMaster](https://tuwebmaster.com.ar/)
+* [Technical support on WhatsApp](https://wa.me/593544579655)
+
 == Screenshots ==
 
 1. Visual Selection - Click any text element on your live website frontend to capture it.
@@ -89,6 +110,13 @@ These professional features are available in the separate GTranslate Visual Addo
 3. Live Result - See the custom-translated text immediately override the automatic translation.
 
 == Changelog ==
+
+= 3.5.0 =
+* Fixed frontend re-editing so an existing custom translation can be updated without deleting it in the dashboard.
+* Declared GTranslate as a required plugin using the native WordPress plugin dependency system.
+* Added disabled-by-default anonymous telemetry with explicit administrator consent, weekly delivery, and remote deletion on opt-out.
+* Added a responsive administration sidebar for Tu WebMaster services, support, privacy information, and telemetry preference.
+* Documented external service behavior, collected compatibility fields, retention, and privacy safeguards.
 
 = 3.4.4 =
 * Redesigned the contextual review invitation with a softer, modern interface aligned with the plugin's brand palette.

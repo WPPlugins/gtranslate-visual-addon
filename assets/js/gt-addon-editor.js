@@ -475,9 +475,50 @@
         const selection = window.getSelection();
         if (!selection || selection.isCollapsed || selection.rangeCount === 0) return;
 
-        const range = selection.getRangeAt(0);
+        let range = selection.getRangeAt(0);
         let textoSeleccionado = selection.toString();
         if (!textoSeleccionado || !textoSeleccionado.trim()) return;
+
+        // Una marca representa una traduccion guardada completa. Si la seleccion
+        // toca una sola marca, editar siempre su clave canonica y seleccionar todo.
+        const marcasTocadas = Array.prototype.filter.call(
+            document.querySelectorAll('mark.gt-addon-translated[data-gt-original]'),
+            function (mark) {
+                try { return range.intersectsNode(mark); } catch (err) { return false; }
+            }
+        );
+
+        if (marcasTocadas.length === 1) {
+            const mark = marcasTocadas[0];
+            const original = normalizar(mark.getAttribute('data-gt-original') || '');
+            const traducciones = window.gtAddonSettings && window.gtAddonSettings.translations
+                ? (window.gtAddonSettings.translations[langActual] || {})
+                : {};
+            const existente = traducciones[original] || normalizar(mark.textContent || '');
+
+            if (original && existente) {
+                range = document.createRange();
+                range.selectNodeContents(mark);
+                selection.removeAllRanges();
+                selection.addRange(range);
+
+                gtDebug('INFO', 'editor-selection', 'Reedicion de traduccion existente', {
+                    original: original,
+                    existente: existente
+                });
+
+                mostrarPopup([{
+                    original: original,
+                    existente: existente,
+                    node: mark,
+                    start: 0,
+                    end: existente.length,
+                    isBlock: false,
+                    isExistingMark: true
+                }], mark.getBoundingClientRect());
+                return;
+            }
+        }
 
         // Limpiar ruido
         textoSeleccionado = normalizar(textoSeleccionado);
@@ -792,7 +833,8 @@
                     original: original,
                     translated: translated,
                     node: fragmentos[i].node,
-                    isBlock: !!fragmentos[i].isBlock
+                    isBlock: !!fragmentos[i].isBlock,
+                    isExistingMark: !!fragmentos[i].isExistingMark
                 });
             }
         });
@@ -830,9 +872,19 @@
                         // Actualizar DOM solo si coincide con el idioma actual
                         if (langDestino === langActual && par.node) {
                             try {
-                                if (par.isBlock) {
+                                if (par.isExistingMark && par.node.nodeType === Node.ELEMENT_NODE) {
+                                    par.node.textContent = par.translated;
+                                    par.node.setAttribute('data-gt-original', par.original);
+                                    par.node.setAttribute('data-gt-valor', par.translated);
+                                } else if (par.isBlock) {
                                     // Es un contenedor lógico, modificar todo su interior o innerHTML
-                                    par.node.innerHTML = `<mark class="gt-addon-translated">${par.translated}</mark>`;
+                                    par.node.textContent = '';
+                                    const mark = document.createElement('mark');
+                                    mark.className = 'gt-addon-translated';
+                                    mark.setAttribute('data-gt-original', par.original);
+                                    mark.setAttribute('data-gt-valor', par.translated);
+                                    mark.textContent = par.translated;
+                                    par.node.appendChild(mark);
                                 } else if (par.node.parentNode) {
                                     // Es un text node o un elemento simple
                                     if (par.node.nodeType === Node.TEXT_NODE) {
