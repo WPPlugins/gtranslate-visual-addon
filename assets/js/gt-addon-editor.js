@@ -14,9 +14,17 @@
     const ajaxUrl = settings.ajaxUrl || '';
     const nonce = settings.nonce || '';
 
-    const i18n = settings.i18n || {
+    const i18n = Object.assign({
         translation_mode_on: '✏️ Translation Mode ON',
         translation_mode: '✏️ Translation Mode',
+        fallback_guide_title: 'How to use Translation Mode',
+        fallback_step_language: 'Choose the target language in GTranslate.',
+        fallback_step_mode: 'Turn Translation Mode on.',
+        fallback_step_translate: 'Select text and add your custom translation.',
+        fallback_step_finish: 'Press Translation Mode again when you finish editing.',
+        fallback_step_existing: 'When you return to Translation Mode, existing custom translations will appear underlined.',
+        fallback_button_location: 'Use the floating Translation Mode button in the lower-right corner.',
+        fallback_close: 'Close instructions',
         custom_translation: 'Custom translation',
         selected_fragments: 'selected fragments',
         already_customized: '✓ Already customized: "',
@@ -41,7 +49,7 @@
         modal_feat4: '✨ Custom CSS Selectors (Ideal for Sliders and Elementor)',
         modal_feat5: '✨ Mass import (CSV)',
         modal_btn: 'Get GT Addon Pro'
-    };
+    }, settings.i18n || {});
 
     // Mapa completo código → nombre, pasado desde PHP via wp_localize_script
     // Ordenado alfabéticamente por nombre para el selector
@@ -56,6 +64,14 @@
     let modoActivo = false;
     let popupEl = null;
     let badgeEl = null;
+    let fallbackUiEl = null;
+    let fallbackButtonEl = null;
+    let fallbackGuideEl = null;
+    let fallbackArrowEl = null;
+    let fallbackArrowOutlineEl = null;
+    let fallbackArrowPathEl = null;
+    let editorInitialized = false;
+    let adminBarControlVisible = false;
     let langActual = getLangFromCookie(); // siempre en tiempo real
 
     // ====================================================
@@ -104,9 +120,13 @@
     // ====================================================
     // INICIALIZACIÓN al cargar el DOM
     // ====================================================
-    document.addEventListener('DOMContentLoaded', function () {
+    function initEditor() {
+        if (editorInitialized) return;
+        editorInitialized = true;
+
         crearBadge();
         crearPopup();
+        crearFallbackUi();
         hookearBotonAdminBar();
         hookearBotonExportTextos();
 
@@ -121,6 +141,7 @@
         document.addEventListener('keydown', function (e) {
             if (e.key === 'Escape') cerrarPopup();
         });
+        window.addEventListener('resize', sincronizarControlAlternativo);
 
         // Vigilar cambios en la cookie (GTranslate puede cambiarla sin recargar)
         setInterval(actualizarLang, 1000);
@@ -133,16 +154,24 @@
                 ? Object.keys(window.gtAddonSettings.translations || {})
                 : 'gtAddonSettings no disponible'
         });
-    });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initEditor, { once: true });
+    } else {
+        initEditor();
+    }
 
     // ====================================================
     // HOOK AL BOTÓN DE LA ADMIN BAR (toggle modo edición)
     // ====================================================
     function hookearBotonAdminBar() {
-        const check = setInterval(function () {
+        let attempts = 0;
+
+        function bind() {
             const btn = document.getElementById('wp-admin-bar-gt-addon-editor');
-            if (btn) {
-                clearInterval(check);
+            if (btn && !btn.dataset.gtAddonBound) {
+                btn.dataset.gtAddonBound = '1';
                 gtDebug('INFO', 'adminbar', 'Botón admin bar encontrado, listener registrado');
                 btn.addEventListener('click', function (e) {
                     e.preventDefault();
@@ -150,6 +179,15 @@
                     toggleModo();
                 });
             }
+
+            sincronizarControlAlternativo();
+            attempts++;
+            return !!btn || attempts >= 10;
+        }
+
+        if (bind()) return;
+        const check = setInterval(function () {
+            if (bind()) clearInterval(check);
         }, 200);
     }
 
@@ -157,6 +195,7 @@
     // HOOK AL BOTÓN DE EXPORTAR TEXTOS
     // ====================================================
     function hookearBotonExportTextos() {
+        let attempts = 0;
         const check = setInterval(function () {
             const btn = document.getElementById('wp-admin-bar-gt-addon-export-texts');
             if (btn) {
@@ -167,6 +206,8 @@
                     exportarCSV(textos);
                 });
             }
+            attempts++;
+            if (attempts >= 10) clearInterval(check);
         }, 200);
     }
 
@@ -181,6 +222,7 @@
         var EXCLUIR = [
             '#gt-editor-popup',
             '#gt-editor-badge',
+            '#gt-editor-fallback-ui',
             '#wpadminbar',
             '.skiptranslate',      // widget de GTranslate (selector de idioma + feedback)
             '.notranslate',        // zonas marcadas como no traducibles
@@ -282,7 +324,13 @@
         gtDebug('INFO', 'toggle', 'toggleModo() ejecutado', { modoActivo: modoActivo, langActual: langActual });
         document.body.classList.toggle('gt-editor-active', modoActivo);
 
-        if (badgeEl) badgeEl.classList.toggle('visible', modoActivo);
+        if (badgeEl) badgeEl.classList.toggle('visible', modoActivo && adminBarControlVisible);
+
+        if (fallbackButtonEl) {
+            fallbackButtonEl.textContent = modoActivo ? i18n.translation_mode_on : i18n.translation_mode;
+            fallbackButtonEl.classList.toggle('active', modoActivo);
+            fallbackButtonEl.setAttribute('aria-pressed', modoActivo ? 'true' : 'false');
+        }
 
         // Actualizar texto del botón en la admin bar
         const label = document.querySelector('#wp-admin-bar-gt-addon-editor .ab-item');
@@ -310,7 +358,7 @@
     function bloquearNavegacion(e) {
         if (popupEl && popupEl.contains(e.target)) return;
         // BUG FIX: excluir el botón de toggle de la admin bar y el modal pro
-        if (e.target.closest('#wp-admin-bar-gt-addon-editor') || e.target.closest('#gt-addon-pro-modal')) {
+        if (e.target.closest('#wp-admin-bar-gt-addon-editor') || e.target.closest('#gt-addon-pro-modal') || e.target.closest('#gt-editor-fallback-ui')) {
             gtDebug('DEBUG', 'bloquear', 'Click en admin bar o modal excluido (correcto)', { target: e.target.outerHTML });
             return;
         }
@@ -329,6 +377,7 @@
         if (!modoActivo) return;
         if (popupEl && popupEl.contains(e.target)) return;
         if (e.target.closest('#wpadminbar')) return; // ignorar barra de admin
+        if (e.target.closest('#gt-editor-fallback-ui')) return;
 
         // Detener la propagación en fase de captura.
         // Elementor y muchos sliders interceptan mousedown/touchstart y llaman a preventDefault()
@@ -389,6 +438,7 @@
                     if (parent.closest && (
                         parent.closest('#gt-editor-popup') ||
                         parent.closest('#gt-editor-badge') ||
+                        parent.closest('#gt-editor-fallback-ui') ||
                         parent.closest('mark.gt-addon-translated')
                     )) { return NodeFilter.FILTER_REJECT; }
                     return NodeFilter.FILTER_ACCEPT;
@@ -693,6 +743,134 @@
         badgeEl.className = 'notranslate';
         badgeEl.innerHTML = '✏️ Modo Traducción activo <span class="gt-badge-lang">' + langActual + '</span>';
         document.body.appendChild(badgeEl);
+    }
+
+    // ====================================================
+    // GUIA CENTRAL Y CONTROL FLOTANTE
+    // ====================================================
+    function crearFallbackUi() {
+        fallbackUiEl = document.createElement('div');
+        fallbackUiEl.id = 'gt-editor-fallback-ui';
+        fallbackUiEl.className = 'notranslate';
+
+        fallbackGuideEl = document.createElement('aside');
+        fallbackGuideEl.id = 'gt-editor-fallback-guide';
+        fallbackGuideEl.setAttribute('role', 'dialog');
+        fallbackGuideEl.setAttribute('aria-modal', 'false');
+        fallbackGuideEl.setAttribute('aria-labelledby', 'gt-editor-fallback-title');
+
+        const close = document.createElement('button');
+        close.type = 'button';
+        close.id = 'gt-editor-fallback-close';
+        close.setAttribute('aria-label', i18n.fallback_close);
+        close.textContent = '×';
+        close.addEventListener('click', function () {
+            fallbackGuideEl.remove();
+            if (fallbackArrowEl) fallbackArrowEl.remove();
+        });
+
+        const title = document.createElement('strong');
+        title.id = 'gt-editor-fallback-title';
+        title.textContent = i18n.fallback_guide_title;
+
+        const location = document.createElement('p');
+        location.id = 'gt-editor-fallback-location';
+        location.textContent = i18n.fallback_button_location;
+
+        const steps = document.createElement('ol');
+        [
+            i18n.fallback_step_language,
+            i18n.fallback_step_mode,
+            i18n.fallback_step_translate,
+            i18n.fallback_step_finish,
+            i18n.fallback_step_existing
+        ].forEach(function (step) {
+            const item = document.createElement('li');
+            item.textContent = step;
+            steps.appendChild(item);
+        });
+
+        fallbackGuideEl.appendChild(close);
+        fallbackGuideEl.appendChild(title);
+        fallbackGuideEl.appendChild(location);
+        fallbackGuideEl.appendChild(steps);
+
+        const svgNs = 'http://www.w3.org/2000/svg';
+        fallbackArrowEl = document.createElementNS(svgNs, 'svg');
+        fallbackArrowEl.id = 'gt-editor-fallback-arrow';
+        fallbackArrowEl.setAttribute('aria-hidden', 'true');
+
+        fallbackArrowOutlineEl = document.createElementNS(svgNs, 'path');
+        fallbackArrowOutlineEl.classList.add('gt-editor-arrow-outline');
+        fallbackArrowEl.appendChild(fallbackArrowOutlineEl);
+
+        fallbackArrowPathEl = document.createElementNS(svgNs, 'path');
+        fallbackArrowPathEl.classList.add('gt-editor-arrow-brand');
+        fallbackArrowEl.appendChild(fallbackArrowPathEl);
+
+        fallbackButtonEl = document.createElement('button');
+        fallbackButtonEl.type = 'button';
+        fallbackButtonEl.id = 'gt-editor-fallback-toggle';
+        fallbackButtonEl.textContent = i18n.translation_mode;
+        fallbackButtonEl.setAttribute('aria-pressed', 'false');
+        fallbackButtonEl.addEventListener('click', toggleModo);
+
+        fallbackUiEl.appendChild(fallbackArrowEl);
+        fallbackUiEl.appendChild(fallbackGuideEl);
+        fallbackUiEl.appendChild(fallbackButtonEl);
+        document.body.appendChild(fallbackUiEl);
+
+        requestAnimationFrame(actualizarFlechaGuia);
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(actualizarFlechaGuia);
+        }
+    }
+
+    function actualizarFlechaGuia() {
+        if (
+            !fallbackGuideEl ||
+            !fallbackArrowEl ||
+            !fallbackArrowPathEl ||
+            !fallbackArrowOutlineEl
+        ) return;
+        if (!document.body.contains(fallbackGuideEl) || !fallbackButtonEl) return;
+
+        const guideRect = fallbackGuideEl.getBoundingClientRect();
+        const buttonRect = fallbackButtonEl.getBoundingClientRect();
+        if (!guideRect.width || !buttonRect.width) return;
+
+        const buttonCenterX = buttonRect.left + (buttonRect.width / 2);
+        const startX = Math.max(guideRect.left + 40, Math.min(buttonCenterX, guideRect.right - 40));
+        const startY = guideRect.bottom + 4;
+        const endX = buttonCenterX;
+        const endY = buttonRect.top - 12;
+        const distanceY = Math.max(40, endY - startY);
+        const controlY1 = startY + (distanceY * 0.45);
+        const controlY2 = endY - (distanceY * 0.35);
+        const path = 'M ' + startX + ' ' + startY +
+            ' C ' + startX + ' ' + controlY1 +
+            ', ' + endX + ' ' + controlY2 +
+            ', ' + endX + ' ' + endY;
+
+        fallbackArrowOutlineEl.setAttribute('d', path);
+        fallbackArrowPathEl.setAttribute('d', path);
+    }
+
+    function elementoVisible(element) {
+        if (!element) return false;
+        const style = window.getComputedStyle(element);
+        const rect = element.getBoundingClientRect();
+        return style.display !== 'none' && style.visibility !== 'hidden' && rect.width > 0 && rect.height > 0;
+    }
+
+    function sincronizarControlAlternativo() {
+        const adminBarButton = document.getElementById('wp-admin-bar-gt-addon-editor');
+        adminBarControlVisible = elementoVisible(adminBarButton);
+
+        if (badgeEl) {
+            badgeEl.classList.toggle('visible', modoActivo && adminBarControlVisible);
+        }
+        actualizarFlechaGuia();
     }
 
     // ====================================================

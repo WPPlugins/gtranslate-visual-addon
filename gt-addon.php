@@ -4,7 +4,7 @@
  * Plugin Name: GTranslate Visual Addon
  * Plugin URI: https://tuwebmaster.com.ar/product/gtranslate-addon-pro/
  * Description: Visual frontend translation editor that expands GTranslate capabilities. Select any text on your website and translate it in real-time. This is the free and limited version.
- * Version: 3.5.0
+ * Version: 3.5.1
  * Requires at least: 6.5
  * Requires PHP: 7.4
  * Requires Plugins: gtranslate
@@ -19,7 +19,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Define variables globales del Lite
-define('GT_ADDON_VERSION', '3.5.0');
+define('GT_ADDON_VERSION', '3.5.1');
 define('GT_ADDON_PATH', plugin_dir_path(__FILE__));
 define('GT_ADDON_URL', plugin_dir_url(__FILE__));
 
@@ -180,6 +180,14 @@ function gt_addon_enqueue_frontend_assets()
             'i18n'         => [
                 'translation_mode_on' => esc_html__('✏️ Translation Mode ON', 'gtranslate-visual-addon'),
                 'translation_mode'    => esc_html__('✏️ Translation Mode', 'gtranslate-visual-addon'),
+                'fallback_guide_title' => esc_html__('How to use Translation Mode', 'gtranslate-visual-addon'),
+                'fallback_step_language' => esc_html__('Choose the target language in GTranslate.', 'gtranslate-visual-addon'),
+                'fallback_step_mode'  => esc_html__('Turn Translation Mode on.', 'gtranslate-visual-addon'),
+                'fallback_step_translate' => esc_html__('Select text and add your custom translation.', 'gtranslate-visual-addon'),
+                'fallback_step_finish' => esc_html__('Press Translation Mode again when you finish editing.', 'gtranslate-visual-addon'),
+                'fallback_step_existing' => esc_html__('When you return to Translation Mode, existing custom translations will appear underlined.', 'gtranslate-visual-addon'),
+                'fallback_button_location' => esc_html__('Use the floating Translation Mode button in the lower-right corner.', 'gtranslate-visual-addon'),
+                'fallback_close'      => esc_attr__('Close instructions', 'gtranslate-visual-addon'),
                 'custom_translation'  => esc_html__('Custom translation', 'gtranslate-visual-addon'),
                 'selected_fragments'  => esc_html__('selected fragments', 'gtranslate-visual-addon'),
                 'already_customized'  => esc_html__('✓ Already customized: "', 'gtranslate-visual-addon'),
