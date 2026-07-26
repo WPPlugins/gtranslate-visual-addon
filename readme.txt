@@ -3,7 +3,7 @@ Contributors: tuwebmaster
 Tags: gtranslate, translation, multilingual, manual translation, visual translator
 Requires at least: 6.5
 Tested up to: 7.0
-Stable tag: 3.5.1
+Stable tag: 3.5.2
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -110,6 +110,11 @@ Tu WebMaster provides web design, custom WordPress development, maintenance plan
 3. Live Result - See the custom-translated text immediately override the automatic translation.
 
 == Changelog ==
+
+= 3.5.2 =
+* Added a dismiss control to hide the floating Translation Mode interface until the page is refreshed.
+* Prevented private translation controls from loading in WordPress administration and visual builder editing contexts.
+* Kept the public translation engine active inside builder previews while excluding Elementor, Divi, and other common editor interfaces.
 
 = 3.5.1 =
 * Added an administrator-only floating Translation Mode control with or without the WordPress admin bar.

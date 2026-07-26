@@ -25,6 +25,7 @@
         fallback_step_existing: 'When you return to Translation Mode, existing custom translations will appear underlined.',
         fallback_button_location: 'Use the floating Translation Mode button in the lower-right corner.',
         fallback_close: 'Close instructions',
+        fallback_dismiss: 'Hide Translation Mode until the page is refreshed',
         custom_translation: 'Custom translation',
         selected_fragments: 'selected fragments',
         already_customized: '✓ Already customized: "',
@@ -65,7 +66,9 @@
     let popupEl = null;
     let badgeEl = null;
     let fallbackUiEl = null;
+    let fallbackControlsEl = null;
     let fallbackButtonEl = null;
+    let fallbackDismissEl = null;
     let fallbackGuideEl = null;
     let fallbackArrowEl = null;
     let fallbackArrowOutlineEl = null;
@@ -808,6 +811,9 @@
         fallbackArrowPathEl.classList.add('gt-editor-arrow-brand');
         fallbackArrowEl.appendChild(fallbackArrowPathEl);
 
+        fallbackControlsEl = document.createElement('div');
+        fallbackControlsEl.id = 'gt-editor-fallback-controls';
+
         fallbackButtonEl = document.createElement('button');
         fallbackButtonEl.type = 'button';
         fallbackButtonEl.id = 'gt-editor-fallback-toggle';
@@ -815,9 +821,19 @@
         fallbackButtonEl.setAttribute('aria-pressed', 'false');
         fallbackButtonEl.addEventListener('click', toggleModo);
 
+        fallbackDismissEl = document.createElement('button');
+        fallbackDismissEl.type = 'button';
+        fallbackDismissEl.id = 'gt-editor-fallback-dismiss';
+        fallbackDismissEl.setAttribute('aria-label', i18n.fallback_dismiss);
+        fallbackDismissEl.setAttribute('title', i18n.fallback_dismiss);
+        fallbackDismissEl.textContent = '×';
+        fallbackDismissEl.addEventListener('click', descartarFallbackUi);
+
+        fallbackControlsEl.appendChild(fallbackButtonEl);
+        fallbackControlsEl.appendChild(fallbackDismissEl);
         fallbackUiEl.appendChild(fallbackArrowEl);
         fallbackUiEl.appendChild(fallbackGuideEl);
-        fallbackUiEl.appendChild(fallbackButtonEl);
+        fallbackUiEl.appendChild(fallbackControlsEl);
         document.body.appendChild(fallbackUiEl);
 
         requestAnimationFrame(actualizarFlechaGuia);
@@ -854,6 +870,27 @@
 
         fallbackArrowOutlineEl.setAttribute('d', path);
         fallbackArrowPathEl.setAttribute('d', path);
+    }
+
+    function descartarFallbackUi() {
+        if (modoActivo) {
+            toggleModo();
+        } else {
+            cerrarPopup();
+        }
+
+        if (fallbackUiEl) {
+            fallbackUiEl.remove();
+        }
+
+        fallbackUiEl = null;
+        fallbackControlsEl = null;
+        fallbackButtonEl = null;
+        fallbackDismissEl = null;
+        fallbackGuideEl = null;
+        fallbackArrowEl = null;
+        fallbackArrowOutlineEl = null;
+        fallbackArrowPathEl = null;
     }
 
     function elementoVisible(element) {

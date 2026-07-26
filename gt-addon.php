@@ -4,7 +4,7 @@
  * Plugin Name: GTranslate Visual Addon
  * Plugin URI: https://tuwebmaster.com.ar/product/gtranslate-addon-pro/
  * Description: Visual frontend translation editor that expands GTranslate capabilities. Select any text on your website and translate it in real-time. This is the free and limited version.
- * Version: 3.5.1
+ * Version: 3.5.2
  * Requires at least: 6.5
  * Requires PHP: 7.4
  * Requires Plugins: gtranslate
@@ -19,7 +19,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Define variables globales del Lite
-define('GT_ADDON_VERSION', '3.5.1');
+define('GT_ADDON_VERSION', '3.5.2');
 define('GT_ADDON_PATH', plugin_dir_path(__FILE__));
 define('GT_ADDON_URL', plugin_dir_url(__FILE__));
 
@@ -90,10 +90,91 @@ function gt_addon_init()
 // ===============================================
 // EDITOR FRONTEND (solo admins)
 // =========================
+/**
+ * Comprueba si la petición pertenece a un editor visual o a una vista de edición.
+ *
+ * El motor público de traducciones sigue cargando en estas vistas. Solamente se
+ * omiten los controles privados que permiten crear traducciones.
+ *
+ * @return bool
+ */
+function gt_addon_is_editor_context()
+{
+    if (is_admin() || is_customize_preview()) {
+        return true;
+    }
+
+    $editor_query_flags = [
+        'elementor-preview',
+        'et_fb',
+        'et_bfb',
+        'et_pb_preview',
+        'fl_builder',
+        'brizy-edit-iframe',
+        'ct_builder',
+        'ct_inner',
+        'oxygen_iframe',
+        'tve',
+        'tcbf',
+        'vc_editable',
+        'vc_action',
+        'cornerstone_preview',
+        'cs-render-element',
+        'breakdance',
+        'breakdance_iframe',
+        'bricks',
+        'bricks_preview',
+        'zionbuilder-preview',
+    ];
+
+    foreach ($editor_query_flags as $editor_query_flag) {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only context detection; no request data is processed or changed.
+        if (isset($_GET[$editor_query_flag])) {
+            return true;
+        }
+    }
+
+    if (
+        did_action('elementor/loaded')
+        && class_exists('\Elementor\Plugin')
+        && isset(\Elementor\Plugin::$instance->preview)
+        && \Elementor\Plugin::$instance->preview->is_preview_mode()
+    ) {
+        return true;
+    }
+
+    if (function_exists('et_fb_is_enabled') && et_fb_is_enabled()) {
+        return true;
+    }
+
+    if (class_exists('FLBuilderModel') && \FLBuilderModel::is_builder_active()) {
+        return true;
+    }
+
+    /**
+     * Permite que otros constructores excluyan sus propias vistas de edición.
+     *
+     * @param bool $is_editor_context Si la petición actual es un editor.
+     */
+    return (bool) apply_filters('gt_addon_is_editor_context', false);
+}
+
+/**
+ * Indica si los controles privados del editor visual deben estar disponibles.
+ *
+ * @return bool
+ */
+function gt_addon_should_load_visual_editor()
+{
+    return current_user_can('manage_options') && !gt_addon_is_editor_context();
+}
+
 add_action('admin_bar_menu', 'gt_addon_add_toolbar_button', 100);
 function gt_addon_add_toolbar_button($wp_admin_bar)
 {
-    if (!is_admin_bar_showing() || !current_user_can('manage_options')) return;
+    if (!is_admin_bar_showing() || !gt_addon_should_load_visual_editor()) {
+        return;
+    }
 
     // Botón principal (El botón hijo CSV se inyecta vía el Addon Pro)
     $wp_admin_bar->add_node([
@@ -147,8 +228,8 @@ function gt_addon_enqueue_frontend_assets()
         'containers'   => get_option('gt_addon_containers', [])
     ]);
 
-    // 2. Encolar los scripts PRIVADOS del Editor Visual solo si es administrador
-    if (current_user_can('manage_options')) {
+    // 2. Encolar los scripts PRIVADOS solo para administradores en el frontend público.
+    if (gt_addon_should_load_visual_editor()) {
         // Encolar tipografías necesarias para el UI del editor visual
         wp_enqueue_style('gt-addon-font-inter', 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap', [], '1.0.0');
         wp_enqueue_style('gt-addon-material-symbols', 'https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200', [], '1.0.0');
@@ -188,6 +269,7 @@ function gt_addon_enqueue_frontend_assets()
                 'fallback_step_existing' => esc_html__('When you return to Translation Mode, existing custom translations will appear underlined.', 'gtranslate-visual-addon'),
                 'fallback_button_location' => esc_html__('Use the floating Translation Mode button in the lower-right corner.', 'gtranslate-visual-addon'),
                 'fallback_close'      => esc_attr__('Close instructions', 'gtranslate-visual-addon'),
+                'fallback_dismiss'    => esc_attr__('Hide Translation Mode until the page is refreshed', 'gtranslate-visual-addon'),
                 'custom_translation'  => esc_html__('Custom translation', 'gtranslate-visual-addon'),
                 'selected_fragments'  => esc_html__('selected fragments', 'gtranslate-visual-addon'),
                 'already_customized'  => esc_html__('✓ Already customized: "', 'gtranslate-visual-addon'),
