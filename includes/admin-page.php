@@ -69,8 +69,12 @@ function gt_addon_render_page()
     $available_languages = gt_addon_get_languages();
     $telemetry_settings = GT_Addon_Telemetry::get_settings();
     $website_url = 'https://tuwebmaster.com.ar/';
-    $whatsapp_url = 'https://wa.me/593544579655';
+    $whatsapp_url = 'https://wa.me/5493544579655';
     $privacy_url = 'https://tuwebmaster.com.ar/politica-privacidad/';
+    $editor_ui_dismissed = '1' === get_user_meta(get_current_user_id(), 'gt_addon_editor_ui_dismissed', true);
+
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only result flag after a nonce-protected admin-post action.
+    $editor_ui_restored = isset($_GET['gt_editor_ui']) && 'restored' === sanitize_text_field(wp_unslash($_GET['gt_editor_ui']));
 
     // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- $_GET['lang'] is used strictly for safe view navigation.
     $lang_param = isset($_GET['lang']) ? sanitize_text_field(wp_unslash($_GET['lang'])) : '';
@@ -188,6 +192,26 @@ function gt_addon_render_page()
                 </main>
 
                 <aside class="gt-admin-aside">
+                    <section class="gt-sidebar-card gt-editor-ui-card">
+                        <span class="material-symbols-outlined" aria-hidden="true">edit_note</span>
+                        <h2><?php esc_html_e('Frontend editor controls', 'gtranslate-visual-addon'); ?></h2>
+                        <?php if ($editor_ui_restored): ?>
+                            <div class="notice notice-success inline">
+                                <p><?php esc_html_e('The quick-start guide and floating button have been enabled again.', 'gtranslate-visual-addon'); ?></p>
+                            </div>
+                        <?php endif; ?>
+                        <?php if ($editor_ui_dismissed): ?>
+                            <p><?php esc_html_e('The quick-start guide and floating Translation Mode button are hidden for your user.', 'gtranslate-visual-addon'); ?></p>
+                            <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+                                <input type="hidden" name="action" value="gt_addon_restore_editor_ui">
+                                <?php wp_nonce_field('gt_addon_restore_editor_ui_action', 'gt_addon_restore_editor_ui_nonce'); ?>
+                                <?php submit_button(__('Show guide and floating button again', 'gtranslate-visual-addon'), 'secondary', 'submit', false); ?>
+                            </form>
+                        <?php else: ?>
+                            <p><?php esc_html_e('The quick-start guide and floating Translation Mode button are enabled for your user.', 'gtranslate-visual-addon'); ?></p>
+                        <?php endif; ?>
+                    </section>
+
                     <section class="gt-sidebar-card gt-services-card">
                         <span class="material-symbols-outlined" aria-hidden="true">handyman</span>
                         <h2><?php esc_html_e('Professional WordPress services', 'gtranslate-visual-addon'); ?></h2>

@@ -4,7 +4,7 @@
  * Plugin Name: GTranslate Visual Addon
  * Plugin URI: https://tuwebmaster.com.ar/product/gtranslate-addon-pro/
  * Description: Visual frontend translation editor that expands GTranslate capabilities. Select any text on your website and translate it in real-time. This is the free and limited version.
- * Version: 3.5.2
+ * Version: 3.5.3
  * Requires at least: 6.5
  * Requires PHP: 7.4
  * Requires Plugins: gtranslate
@@ -19,7 +19,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Define variables globales del Lite
-define('GT_ADDON_VERSION', '3.5.2');
+define('GT_ADDON_VERSION', '3.5.3');
 define('GT_ADDON_PATH', plugin_dir_path(__FILE__));
 define('GT_ADDON_URL', plugin_dir_url(__FILE__));
 
@@ -73,6 +73,7 @@ function gt_addon_init()
     require_once GT_ADDON_PATH . 'includes/translations.php';
     require_once GT_ADDON_PATH . 'includes/containers.php';
     require_once GT_ADDON_PATH . 'includes/seo-meta.php';
+    require_once GT_ADDON_PATH . 'includes/editor-ui-preferences.php';
 
     // Cargar procesamiento AJAX y peticiones POST
     require_once GT_ADDON_PATH . 'includes/ajax.php';
@@ -254,6 +255,8 @@ function gt_addon_enqueue_frontend_assets()
             'languages'    => gt_addon_get_languages(),
             'debugEnabled' => get_option('gt_addon_debug_enabled', 'no') === 'yes',
             'debugNonce'   => wp_create_nonce('gt_addon_debug_nonce'),
+            'editorUiDismissed' => '1' === get_user_meta(get_current_user_id(), 'gt_addon_editor_ui_dismissed', true),
+            'editorUiPreferenceNonce' => wp_create_nonce('gt_addon_editor_ui_preference_nonce'),
             'translations' => $all_translations,
             'containers'   => get_option('gt_addon_containers', []),
             'maxLanguages' => $max_languages,
@@ -269,7 +272,13 @@ function gt_addon_enqueue_frontend_assets()
                 'fallback_step_existing' => esc_html__('When you return to Translation Mode, existing custom translations will appear underlined.', 'gtranslate-visual-addon'),
                 'fallback_button_location' => esc_html__('Use the floating Translation Mode button in the lower-right corner.', 'gtranslate-visual-addon'),
                 'fallback_close'      => esc_attr__('Close instructions', 'gtranslate-visual-addon'),
-                'fallback_dismiss'    => esc_attr__('Hide Translation Mode until the page is refreshed', 'gtranslate-visual-addon'),
+                'fallback_dismiss'    => esc_attr__('Hide Translation Mode controls', 'gtranslate-visual-addon'),
+                'editor_ui_dialog_title' => esc_html__('Hide the Translation Mode controls?', 'gtranslate-visual-addon'),
+                'editor_ui_dialog_description' => esc_html__('The quick-start guide and floating button will be hidden. Translation Mode will still be available from the WordPress admin bar.', 'gtranslate-visual-addon'),
+                'editor_ui_dialog_restore' => esc_html__('You can show them again at any time from WordPress Dashboard → GTranslate Visual Addon → Frontend editor controls.', 'gtranslate-visual-addon'),
+                'editor_ui_dialog_remember' => esc_html__('Remember my decision and hide both the guide and floating button on future pages.', 'gtranslate-visual-addon'),
+                'editor_ui_dialog_hide' => esc_html__('Hide controls', 'gtranslate-visual-addon'),
+                'editor_ui_dialog_error' => esc_html__('Your preference could not be saved. Please try again.', 'gtranslate-visual-addon'),
                 'custom_translation'  => esc_html__('Custom translation', 'gtranslate-visual-addon'),
                 'selected_fragments'  => esc_html__('selected fragments', 'gtranslate-visual-addon'),
                 'already_customized'  => esc_html__('✓ Already customized: "', 'gtranslate-visual-addon'),

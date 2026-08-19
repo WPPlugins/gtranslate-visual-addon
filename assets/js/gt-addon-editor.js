@@ -13,6 +13,7 @@
     const settings = window.gtAddonEditorSettings || {};
     const ajaxUrl = settings.ajaxUrl || '';
     const nonce = settings.nonce || '';
+    const editorUiDismissed = settings.editorUiDismissed === true || settings.editorUiDismissed === 1 || settings.editorUiDismissed === '1';
 
     const i18n = Object.assign({
         translation_mode_on: '✏️ Translation Mode ON',
@@ -25,7 +26,13 @@
         fallback_step_existing: 'When you return to Translation Mode, existing custom translations will appear underlined.',
         fallback_button_location: 'Use the floating Translation Mode button in the lower-right corner.',
         fallback_close: 'Close instructions',
-        fallback_dismiss: 'Hide Translation Mode until the page is refreshed',
+        fallback_dismiss: 'Hide Translation Mode controls',
+        editor_ui_dialog_title: 'Hide the Translation Mode controls?',
+        editor_ui_dialog_description: 'The quick-start guide and floating button will be hidden. Translation Mode will still be available from the WordPress admin bar.',
+        editor_ui_dialog_restore: 'You can show them again at any time from WordPress Dashboard → GTranslate Visual Addon → Frontend editor controls.',
+        editor_ui_dialog_remember: 'Remember my decision and hide both the guide and floating button on future pages.',
+        editor_ui_dialog_hide: 'Hide controls',
+        editor_ui_dialog_error: 'Your preference could not be saved. Please try again.',
         custom_translation: 'Custom translation',
         selected_fragments: 'selected fragments',
         already_customized: '✓ Already customized: "',
@@ -69,6 +76,7 @@
     let fallbackControlsEl = null;
     let fallbackButtonEl = null;
     let fallbackDismissEl = null;
+    let fallbackConfirmationEl = null;
     let fallbackGuideEl = null;
     let fallbackArrowEl = null;
     let fallbackArrowOutlineEl = null;
@@ -129,7 +137,9 @@
 
         crearBadge();
         crearPopup();
-        crearFallbackUi();
+        if (!editorUiDismissed) {
+            crearFallbackUi();
+        }
         hookearBotonAdminBar();
         hookearBotonExportTextos();
 
@@ -142,6 +152,10 @@
         document.addEventListener('touchstart', protegerSeleccion, { capture: true, passive: false });
 
         document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && fallbackConfirmationEl) {
+                cerrarConfirmacionFallback(true);
+                return;
+            }
             if (e.key === 'Escape') cerrarPopup();
         });
         window.addEventListener('resize', sincronizarControlAlternativo);
@@ -827,7 +841,7 @@
         fallbackDismissEl.setAttribute('aria-label', i18n.fallback_dismiss);
         fallbackDismissEl.setAttribute('title', i18n.fallback_dismiss);
         fallbackDismissEl.textContent = '×';
-        fallbackDismissEl.addEventListener('click', descartarFallbackUi);
+        fallbackDismissEl.addEventListener('click', mostrarConfirmacionFallback);
 
         fallbackControlsEl.appendChild(fallbackButtonEl);
         fallbackControlsEl.appendChild(fallbackDismissEl);
@@ -840,6 +854,123 @@
         if (document.fonts && document.fonts.ready) {
             document.fonts.ready.then(actualizarFlechaGuia);
         }
+    }
+
+    function mostrarConfirmacionFallback() {
+        if (fallbackConfirmationEl || !fallbackUiEl) return;
+
+        fallbackConfirmationEl = document.createElement('section');
+        fallbackConfirmationEl.id = 'gt-editor-fallback-confirmation';
+        fallbackConfirmationEl.className = 'notranslate';
+        fallbackConfirmationEl.setAttribute('role', 'dialog');
+        fallbackConfirmationEl.setAttribute('aria-modal', 'false');
+        fallbackConfirmationEl.setAttribute('aria-labelledby', 'gt-editor-fallback-confirmation-title');
+
+        const title = document.createElement('h2');
+        title.id = 'gt-editor-fallback-confirmation-title';
+        title.textContent = i18n.editor_ui_dialog_title;
+
+        const description = document.createElement('p');
+        description.textContent = i18n.editor_ui_dialog_description;
+
+        const restore = document.createElement('p');
+        restore.className = 'gt-editor-fallback-restore';
+        restore.textContent = i18n.editor_ui_dialog_restore;
+
+        const rememberLabel = document.createElement('label');
+        rememberLabel.className = 'gt-editor-fallback-remember';
+        const remember = document.createElement('input');
+        remember.type = 'checkbox';
+        const rememberText = document.createElement('span');
+        rememberText.textContent = i18n.editor_ui_dialog_remember;
+        rememberLabel.appendChild(remember);
+        rememberLabel.appendChild(rememberText);
+
+        const error = document.createElement('p');
+        error.className = 'gt-editor-fallback-error';
+        error.setAttribute('role', 'alert');
+        error.setAttribute('aria-live', 'assertive');
+        error.hidden = true;
+
+        const actions = document.createElement('div');
+        actions.className = 'gt-editor-fallback-actions';
+
+        const cancel = document.createElement('button');
+        cancel.type = 'button';
+        cancel.className = 'gt-editor-fallback-cancel';
+        cancel.textContent = i18n.cancel;
+        cancel.addEventListener('click', function () {
+            cerrarConfirmacionFallback(true);
+        });
+
+        const confirm = document.createElement('button');
+        confirm.type = 'button';
+        confirm.className = 'gt-editor-fallback-confirm';
+        confirm.textContent = i18n.editor_ui_dialog_hide;
+        confirm.addEventListener('click', function () {
+            confirmarDescartarFallbackUi(remember.checked, confirm, error);
+        });
+
+        actions.appendChild(cancel);
+        actions.appendChild(confirm);
+        fallbackConfirmationEl.appendChild(title);
+        fallbackConfirmationEl.appendChild(description);
+        fallbackConfirmationEl.appendChild(restore);
+        fallbackConfirmationEl.appendChild(rememberLabel);
+        fallbackConfirmationEl.appendChild(error);
+        fallbackConfirmationEl.appendChild(actions);
+        fallbackUiEl.appendChild(fallbackConfirmationEl);
+        cancel.focus();
+    }
+
+    function cerrarConfirmacionFallback(restaurarFoco) {
+        if (!fallbackConfirmationEl) return;
+
+        fallbackConfirmationEl.remove();
+        fallbackConfirmationEl = null;
+
+        if (restaurarFoco && fallbackDismissEl && document.body.contains(fallbackDismissEl)) {
+            fallbackDismissEl.focus();
+        }
+    }
+
+    function confirmarDescartarFallbackUi(recordar, confirm, error) {
+        if (!recordar) {
+            descartarFallbackUi();
+            return;
+        }
+
+        confirm.disabled = true;
+        error.hidden = true;
+        error.textContent = '';
+
+        const body = new URLSearchParams({
+            action: 'gt_addon_save_editor_ui_preference',
+            nonce: settings.editorUiPreferenceNonce || '',
+            dismissed: '1'
+        });
+
+        fetch(ajaxUrl, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+            body: body.toString()
+        })
+            .then(function (response) {
+                if (!response.ok) throw new Error('HTTP ' + response.status);
+                return response.json();
+            })
+            .then(function (result) {
+                if (!result || !result.success) throw new Error('Preference not saved');
+                descartarFallbackUi();
+            })
+            .catch(function () {
+                if (!fallbackConfirmationEl) return;
+                error.textContent = i18n.editor_ui_dialog_error;
+                error.hidden = false;
+                confirm.disabled = false;
+                confirm.focus();
+            });
     }
 
     function actualizarFlechaGuia() {
@@ -887,6 +1018,7 @@
         fallbackControlsEl = null;
         fallbackButtonEl = null;
         fallbackDismissEl = null;
+        fallbackConfirmationEl = null;
         fallbackGuideEl = null;
         fallbackArrowEl = null;
         fallbackArrowOutlineEl = null;
@@ -1198,4 +1330,3 @@
     }
 
 })();
-

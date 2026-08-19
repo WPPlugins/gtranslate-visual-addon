@@ -2,8 +2,8 @@
 Contributors: tuwebmaster
 Tags: gtranslate, translation, multilingual, manual translation, visual translator
 Requires at least: 6.5
-Tested up to: 7.0
-Stable tag: 3.5.2
+Tested up to: 7.1
+Stable tag: 3.5.3
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -101,7 +101,7 @@ Privacy policy: [Tu WebMaster Privacy Policy](https://tuwebmaster.com.ar/politic
 Tu WebMaster provides web design, custom WordPress development, maintenance plans, performance improvements, and technical support. Optional links appear only on this plugin's administration page.
 
 * [Visit Tu WebMaster](https://tuwebmaster.com.ar/)
-* [Technical support on WhatsApp](https://wa.me/593544579655)
+* [Technical support on WhatsApp](https://wa.me/5493544579655)
 
 == Screenshots ==
 
@@ -110,6 +110,11 @@ Tu WebMaster provides web design, custom WordPress development, maintenance plan
 3. Live Result - See the custom-translated text immediately override the automatic translation.
 
 == Changelog ==
+
+= 3.5.3 =
+* Added an optional remembered preference to hide the quick-start guide and floating Translation Mode button.
+* Added a per-user backend control to restore the frontend editor helper interface.
+* Kept the WordPress admin bar Translation Mode control available when the helper interface is hidden.
 
 = 3.5.2 =
 * Added a dismiss control to hide the floating Translation Mode interface until the page is refreshed.

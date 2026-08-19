@@ -68,6 +68,8 @@ function gt_addon_uninstall_cleanup_site() {
     foreach ($translation_options as $translation_option) {
         delete_option($translation_option);
     }
+
+    delete_metadata('user', 0, 'gt_addon_editor_ui_dismissed', '', true);
 }
 
 if (is_multisite()) {
