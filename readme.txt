@@ -3,7 +3,7 @@ Contributors: tuwebmaster
 Tags: gtranslate, translation, multilingual, manual translation, visual translator
 Requires at least: 6.5
 Tested up to: 7.1
-Stable tag: 3.5.3
+Stable tag: 3.5.4
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -110,6 +110,12 @@ Tu WebMaster provides web design, custom WordPress development, maintenance plan
 3. Live Result - See the custom-translated text immediately override the automatic translation.
 
 == Changelog ==
+
+= 3.5.4 =
+* Fixed visual editor language detection with GTranslate 5.0.1 when an old googtrans cookie disagrees with the page language.
+* Kept legacy cookie fallback and compatibility with GTranslate 3.1.1.
+* Prevented saving when the language changes after opening the editor or cannot be determined.
+* Aligned Pro frontend CSV filenames with the active page language; existing translations are preserved.
 
 = 3.5.3 =
 * Added an optional remembered preference to hide the quick-start guide and floating Translation Mode button.

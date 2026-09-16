@@ -3,7 +3,7 @@
  * Solo carga para administradores logueados.
  *
  * Mejoras incluidas:
- * - Detección automática del idioma desde cookie `googtrans` en tiempo real (#3)
+ * - Detección automática del idioma activo en tiempo real (#3)
  * - Selector de idioma en el popup (#2)
  * - Resaltado de traducciones existentes al activar el modo (#1)
  */
@@ -48,6 +48,8 @@
         saved: '✓ Saved',
         partial: '⚠ Partial',
         network_error: '✖ Network error',
+        language_unknown: 'The active language could not be determined. Choose a language and select the text again.',
+        language_changed: 'The language changed after you opened the editor. Select the text again before saving.',
         modal_title: 'You have unleashed its full potential!',
         modal_desc1: 'You have reached the 10 translations limit of the free version.',
         modal_pro_unlocks: 'The Pro version unlocks:',
@@ -83,7 +85,8 @@
     let fallbackArrowPathEl = null;
     let editorInitialized = false;
     let adminBarControlVisible = false;
-    let langActual = getLangFromCookie(); // siempre en tiempo real
+    let langActual = gtAddonResolveCurrentLang();
+    let popupLang = null;
 
     // ====================================================
     // DEBUG HELPER — envia log al backend si debug ON
@@ -105,27 +108,45 @@
     }
 
     // ====================================================
-    // #3 — DETECCIÓN DE IDIOMA EN TIEMPO REAL (desde cookie)
+    // #3 — IDIOMA ACTIVO: HTML primero, cookie antigua como respaldo
     // ====================================================
-    function getLangFromCookie() {
+    function gtAddonNormalizeLang(value) {
+        if (typeof value !== 'string') return null;
+        const normalized = value.trim().replace(/_/g, '-').toLowerCase();
+        if (!/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/.test(normalized)) return null;
+        const codes = Object.keys(settings.languages || {});
+        const exact = codes.find(function (code) { return code.toLowerCase() === normalized; });
+        if (exact) return exact;
+        const base = normalized.split('-')[0];
+        return codes.find(function (code) { return code.toLowerCase() === base; }) || null;
+    }
+
+    function gtAddonReadHtmlLang() {
+        return gtAddonNormalizeLang(document.documentElement && document.documentElement.lang);
+    }
+
+    function gtAddonReadLegacyCookieLang() {
         try {
             const match = document.cookie.match(/(?:^|;\s*)googtrans=([^;]+)/);
             if (match) {
                 const parts = decodeURIComponent(match[1]).split('/');
-                // Cookie formato: /auto/en  →  parts = ['', 'auto', 'en']
-                const code = parts[2] || 'en';
-                return code.trim() || 'en';
+                if (parts.length === 3 && parts[0] === '' && parts[1]) {
+                    return gtAddonNormalizeLang(parts[2]);
+                }
             }
         } catch (e) { /* silencioso */ }
-        // Fallback: lang del html o el pasado por PHP
-        return document.documentElement.lang || settings.currentLang || 'en';
+        return null;
+    }
+
+    function gtAddonResolveCurrentLang() {
+        return gtAddonReadHtmlLang() || gtAddonReadLegacyCookieLang();
     }
 
     function actualizarLang() {
-        langActual = getLangFromCookie();
+        langActual = gtAddonResolveCurrentLang();
         // Actualizar badge si está visible
         const badgeLang = document.querySelector('#gt-editor-badge .gt-badge-lang');
-        if (badgeLang) badgeLang.textContent = langActual;
+        if (badgeLang) badgeLang.textContent = langActual || '—';
     }
 
     // ====================================================
@@ -160,7 +181,7 @@
         });
         window.addEventListener('resize', sincronizarControlAlternativo);
 
-        // Vigilar cambios en la cookie (GTranslate puede cambiarla sin recargar)
+        // Vigilar el idioma activo (GTranslate puede cambiarlo sin recargar).
         setInterval(actualizarLang, 1000);
 
         gtDebug('INFO', 'init', 'Editor cargado', {
@@ -312,6 +333,11 @@
     // EXPORTAR CSV (UTF-8 BOM para compatibilidad Excel)
     // ====================================================
     function exportarCSV(textos) {
+        var lang = gtAddonResolveCurrentLang();
+        if (!lang) {
+            alert(i18n.language_unknown);
+            return;
+        }
         var BOM = '\uFEFF';
         var encabezado = 'Texto original (GTranslate),Mi traducción\n';
         var filas = textos.map(function (t) {
@@ -324,7 +350,6 @@
         var blob = new Blob([contenido], { type: 'text/csv;charset=utf-8;' });
         var url = URL.createObjectURL(blob);
         var link = document.createElement('a');
-        var lang = getLangFromCookie();
         link.setAttribute('href', url);
         link.setAttribute('download', 'textos-para-traducir-' + lang + '.csv');
         document.body.appendChild(link);
@@ -409,6 +434,7 @@
     // #1 — RESALTADO DE TRADUCCIONES EXISTENTES (optimizado)
     // ====================================================
     function resaltarTraduccionesExistentes() {
+        actualizarLang();
         const traducciones = window.gtAddonSettings && window.gtAddonSettings.translations
             ? (window.gtAddonSettings.translations[langActual] || {})
             : {};
@@ -538,6 +564,7 @@
     function onMouseUp(e) {
         if (!modoActivo) return;
         if (popupEl && popupEl.contains(e.target)) return;
+        actualizarLang();
 
         const selection = window.getSelection();
         if (!selection || selection.isCollapsed || selection.rangeCount === 0) return;
@@ -758,7 +785,7 @@
         badgeEl = document.createElement('div');
         badgeEl.id = 'gt-editor-badge';
         badgeEl.className = 'notranslate';
-        badgeEl.innerHTML = '✏️ Modo Traducción activo <span class="gt-badge-lang">' + langActual + '</span>';
+        badgeEl.innerHTML = '✏️ Modo Traducción activo <span class="gt-badge-lang">' + (langActual || '—') + '</span>';
         document.body.appendChild(badgeEl);
     }
 
@@ -1062,6 +1089,8 @@
     // MOSTRAR POPUP CON LOS FRAGMENTOS
     // ====================================================
     function mostrarPopup(fragmentos, rect) {
+        actualizarLang();
+        popupLang = langActual;
         const POPUP_W = 460;
         const POPUP_H = 300;
         const MARGIN = 10;
@@ -1084,7 +1113,7 @@
         // Nombre completo del idioma activo para mostrar en el badge
         const langNombre = (function () {
             const map = settings.languages || {};
-            return map[langActual] ? map[langActual] + ' (' + langActual + ')' : langActual;
+            return map[popupLang] ? map[popupLang] + ' (' + popupLang + ')' : '—';
         })();
 
         // Filas de fragmentos (con traducción existente pre-cargada si la hay)
@@ -1150,14 +1179,23 @@
     // ====================================================
     function cerrarPopup() {
         if (popupEl) popupEl.classList.remove('visible');
+        popupLang = null;
     }
 
     // ====================================================
     // GUARDAR FRAGMENTOS VÍA AJAX
     // ====================================================
     function guardarFragmentos(fragmentos, popup) {
-        // El idioma destino es siempre el detectado de la cookie de GTranslate
-        const langDestino = langActual;
+        const langDestino = gtAddonResolveCurrentLang();
+        if (!langDestino || !popupLang) {
+            alert(i18n.language_unknown);
+            return;
+        }
+        if (popupLang !== langDestino) {
+            alert(i18n.language_changed);
+            return;
+        }
+        actualizarLang();
 
         // Validar límite (Lite)
         const maxConfigured = settings.maxLanguages || 1;

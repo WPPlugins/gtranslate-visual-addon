@@ -4,7 +4,7 @@
  * Plugin Name: GTranslate Visual Addon
  * Plugin URI: https://tuwebmaster.com.ar/product/gtranslate-addon-pro/
  * Description: Visual frontend translation editor that expands GTranslate capabilities. Select any text on your website and translate it in real-time. This is the free and limited version.
- * Version: 3.5.3
+ * Version: 3.5.4
  * Requires at least: 6.5
  * Requires PHP: 7.4
  * Requires Plugins: gtranslate
@@ -19,7 +19,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Define variables globales del Lite
-define('GT_ADDON_VERSION', '3.5.3');
+define('GT_ADDON_VERSION', '3.5.4');
 define('GT_ADDON_PATH', plugin_dir_path(__FILE__));
 define('GT_ADDON_URL', plugin_dir_url(__FILE__));
 
@@ -294,6 +294,8 @@ function gt_addon_enqueue_frontend_assets()
                 'saved'               => esc_html__('✓ Saved', 'gtranslate-visual-addon'),
                 'partial'             => esc_html__('⚠ Partial', 'gtranslate-visual-addon'),
                 'network_error'       => esc_html__('✖ Network error', 'gtranslate-visual-addon'),
+                'language_unknown'    => esc_html__('The active language could not be determined. Choose a language and select the text again.', 'gtranslate-visual-addon'),
+                'language_changed'    => esc_html__('The language changed after you opened the editor. Select the text again before saving.', 'gtranslate-visual-addon'),
                 'modal_title'         => esc_html__('You have unleashed its full potential!', 'gtranslate-visual-addon'),
                 'modal_desc1'         => esc_html__('You have reached the 10 translations limit of the free version.', 'gtranslate-visual-addon'),
                 'modal_pro_unlocks'   => esc_html__('The Pro version unlocks:', 'gtranslate-visual-addon'),
