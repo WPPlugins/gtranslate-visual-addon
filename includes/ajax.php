@@ -56,55 +56,11 @@ function gt_addon_ajax_save_translation()
     $translations = get_option($option_name, []);
     if (!is_array($translations)) $translations = [];
 
-    // ================================================
-    // LIMITACIÓN CORE LITE: Límite de Idiomas
-    // ================================================
-    $max_languages = apply_filters('gt_addon_max_languages', 1);
-
-    // Contar los idiomas que actualmente tienen alguna traducción guardada
-    $configured_languages = [];
-    foreach ($languages as $key => $label) {
-        $trans = get_option('gt_addon_translations_' . $key, []);
-        if (!empty($trans) && is_array($trans)) {
-            $configured_languages[] = $key;
-        }
+    $translations = gt_addon_merge_permitted_translations($lang, [$original=>$translated]);
+    if (is_wp_error($translations)) {
+        wp_send_json_error(['message'=>$translations->get_error_message(),'code'=>$translations->get_error_code()],403);
+        return;
     }
-
-    // Comprobar si el idioma enviado NO estaba configurado, y si configurados >= max
-    if (!in_array($lang, $configured_languages) && count($configured_languages) >= $max_languages) {
-        gt_addon_write_log('WARN', 'ajax-save', 'Límite de idiomas alcanzado', ['lang' => $lang, 'limite' => $max_languages]);
-        if (ob_get_length()) ob_clean();
-        wp_send_json_error([
-            'message' => esc_html__('You have reached the free version language limit.', 'gtranslate-visual-addon'),
-            'code' => 'language_limit_reached'
-        ], 403);
-    }
-
-    // ================================================
-    // LIMITACIÓN CORE LITE: Límite de Cadenas (Traducciones)
-    // ================================================
-    // Aplicamos el filtro para saber cuántas traducciones se permiten.
-    // En Lite es 10, pero Pro puede retornar 99999.
-    $max_strings = apply_filters('gt_addon_max_strings', 10);
-
-    // Si la traducción que se intenta guardar NO existe todavía, comprobamos el límite
-    if (!isset($translations[$original])) {
-        // La traducción del mismo idioma cuenta si este idioma ya existia
-        if (count($translations) >= $max_strings) {
-            gt_addon_write_log('WARN', 'ajax-save', 'Límite de traducciones alcanzado', ['lang' => $lang, 'limite' => $max_strings]);
-            if (ob_get_length()) ob_clean();
-
-            /* translators: %d: Limit of translations allowed in the free version */
-            $error_message = sprintf(esc_html__('You have reached the free version limit of %d translations.', 'gtranslate-visual-addon'), (int) $max_strings);
-
-            wp_send_json_error([
-                'message' => $error_message,
-                'code' => 'limit_reached'
-            ], 403);
-        }
-    }
-
-    $translations[$original] = $translated;
     $updated = update_option($option_name, $translations);
     if ($updated && function_exists('gt_addon_review_notice_increment_saved_count')) {
         gt_addon_review_notice_increment_saved_count();

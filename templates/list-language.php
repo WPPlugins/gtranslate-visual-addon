@@ -5,7 +5,7 @@ $gt_addon_option_name   = 'gt_addon_translations_' . $lang;
 $gt_addon_nonce_action  = 'gt_addon_delete_translations_' . $lang . '_action';
 $gt_addon_nonce_name    = 'gt_addon_delete_nonce_' . $lang;
 $gt_addon_action        = 'gt_addon_delete_translations_' . $lang;
-$gt_addon_translations  = get_option($gt_addon_option_name, []);
+$gt_addon_translations  = (gt_addon_authorized_translations()[$lang] ?? []);
 $gt_addon_language_name = gt_addon_get_languages()[$lang] ?? ucfirst($lang);
 $gt_addon_count         = count($gt_addon_translations);
 ?>

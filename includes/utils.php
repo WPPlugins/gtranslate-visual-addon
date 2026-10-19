@@ -15,7 +15,7 @@ add_action('admin_post_gt_addon_export_translations', function () {
     }
 
     $lang = isset($_POST['export_lang']) ? sanitize_text_field(wp_unslash($_POST['export_lang'])) : 'english';
-    $translations = get_option('gt_addon_translations_' . $lang, []);
+    $translations = gt_addon_authorized_translations()[$lang] ?? [];
 
     if (empty($translations)) {
         wp_die(esc_html__('No translations to export.', 'gtranslate-visual-addon'));
@@ -58,8 +58,16 @@ add_action('admin_post_gt_addon_import_translations', function () {
         wp_die(esc_html__('The file does not have a valid JSON format.', 'gtranslate-visual-addon'));
     }
 
-    $existing = get_option('gt_addon_translations_' . $lang, []);
-    $merged = array_merge($existing, $imported);
+    if (strlen($contents)>5*1024*1024 || count($imported)>100000) wp_die(esc_html__('Import is too large.','gtranslate-visual-addon'));
+    $safe=[];
+    foreach ($imported as $key=>$value) {
+        if (!is_scalar($value)) wp_die(esc_html__('Invalid translation.','gtranslate-visual-addon'));
+        // Preserve the existing backup format and exact original keys/values.
+        // Authorization and scalar validation happen before the atomic merge.
+        $safe[$key]=$value;
+    }
+    $merged = gt_addon_merge_permitted_translations($lang,$safe);
+    if (is_wp_error($merged)) wp_die(esc_html($merged->get_error_message()));
 
     update_option('gt_addon_translations_' . $lang, $merged);
 

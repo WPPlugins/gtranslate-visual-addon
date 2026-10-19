@@ -91,13 +91,7 @@ function gt_addon_render_page()
     $max_languages = apply_filters('gt_addon_max_languages', 1);
 
     // Buscar qué idiomas ya tienen traducciones guardadas
-    $configured_languages = [];
-    foreach ($available_languages as $key => $label) {
-        $trans = get_option('gt_addon_translations_' . $key, []);
-        if (!empty($trans) && is_array($trans)) {
-            $configured_languages[] = $key;
-        }
-    }
+    $configured_languages = array_keys(gt_addon_authorized_translations());
 
     // Si ya alcanzó el límite, bloquear los idiomas "nuevos"
     $limit_reached = count($configured_languages) >= $max_languages;

@@ -23,7 +23,8 @@ foreach (gt_addon_get_languages() as $gt_addon_code => $gt_addon_label) {
             $translations = get_option($option_name, []);
             if (!is_array($translations)) $translations = [];
 
-            $translations[$gt_addon_original] = $gt_addon_translation;
+            $translations = gt_addon_merge_permitted_translations($gt_addon_code, [$gt_addon_original=>$gt_addon_translation]);
+            if (is_wp_error($translations)) wp_die(esc_html($translations->get_error_message()));
             update_option($option_name, $translations);
         }
 
@@ -57,6 +58,10 @@ foreach (gt_addon_get_languages() as $gt_addon_code => $gt_addon_label) {
             $option_name = 'gt_addon_translations_' . $gt_addon_code;
             $translations = get_option($option_name, []);
 
+            $visible = gt_addon_authorized_translations()[$gt_addon_code] ?? [];
+            foreach ($originals as $gt_addon_item) {
+                if (!array_key_exists($gt_addon_item,$visible)) wp_die(esc_html__('Translation outside the available set.','gtranslate-visual-addon'));
+            }
             foreach ($originals as $gt_addon_item) {
                 unset($translations[$gt_addon_item]);
             }
