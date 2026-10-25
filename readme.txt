@@ -3,7 +3,7 @@ Contributors: tuwebmaster
 Tags: gtranslate, translation, multilingual, manual translation, visual translator
 Requires at least: 6.5
 Tested up to: 7.1
-Stable tag: 3.5.5
+Stable tag: 3.5.6
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -110,6 +110,10 @@ Tu WebMaster provides web design, custom WordPress development, maintenance plan
 3. Live Result - See the custom-translated text immediately override the automatic translation.
 
 == Changelog ==
+
+= 3.5.6 =
+* Fixed Filipino, Hebrew, and Javanese language aliases used by GTranslate so visual edits and Pro CSV exports use the correct language, including when an old googtrans cookie points elsewhere.
+* Applied public overrides using the existing canonical language keys without migrating or duplicating stored translations.
 
 = 3.5.5 =
 * Performed routine checks to ensure compatibility with the latest versions of WordPress, Elementor, GTranslate, WooCommerce, and other plugins.

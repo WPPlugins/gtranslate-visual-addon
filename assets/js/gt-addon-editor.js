@@ -117,7 +117,10 @@
         const codes = Object.keys(settings.languages || {});
         const exact = codes.find(function (code) { return code.toLowerCase() === normalized; });
         if (exact) return exact;
-        const base = normalized.split('-')[0];
+        // GTranslate uses legacy Google codes; keep the stored PHP language keys.
+        const aliases = { tl: 'fil', iw: 'he', jw: 'jv' };
+        const rawBase = normalized.split('-')[0];
+        const base = aliases[rawBase] || rawBase;
         return codes.find(function (code) { return code.toLowerCase() === base; }) || null;
     }
 

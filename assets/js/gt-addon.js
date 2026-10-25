@@ -2,20 +2,26 @@ document.addEventListener('DOMContentLoaded', function () {
     const translations = gtAddonSettings.translations || {};
     const containerSelectors = gtAddonSettings.containers || [];
 
+    function currentLanguage() {
+        const lang = document.documentElement.lang;
+        const aliases = { tl: 'fil', iw: 'he', jw: 'jv' };
+        const base = lang.trim().replace(/_/g, '-').toLowerCase().split('-')[0];
+        return aliases[base] || lang;
+    }
+
     function escapeRegex(str) {
         return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     }
 
     function replaceText(element, translations) {
         const elements = element ? element.querySelectorAll('*') : document.querySelectorAll('*');
+        const currentLang = currentLanguage();
 
         elements.forEach(el => {
             if (el.nodeName === 'SCRIPT' || el.nodeName === 'STYLE') return;
 
             el.childNodes.forEach(node => {
                 if (node.nodeType === Node.TEXT_NODE) {
-                    const currentLang = document.documentElement.lang;
-
                     // Evitar reemplazar múltiples veces el mismo nodo para el mismo idioma
                     if (node._gtProcessedLang === currentLang) return;  // Aquí agregamos la verificación
 
@@ -32,7 +38,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function processText() {
-        const lang = document.documentElement.lang;
+        const lang = currentLanguage();
         const currentTranslations = translations[lang];
 
         if (!currentTranslations) return;
@@ -65,7 +71,7 @@ document.addEventListener('DOMContentLoaded', function () {
             mutations.forEach(mutation => {
                 mutation.addedNodes.forEach(node => {
                     if (node.nodeType === Node.ELEMENT_NODE) {
-                        const lang = document.documentElement.lang;
+                        const lang = currentLanguage();
                         const currentTranslations = translations[lang];
                         if (!currentTranslations) return;
                         replaceText(node, currentTranslations);
