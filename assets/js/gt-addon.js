@@ -13,9 +13,13 @@ document.addEventListener('DOMContentLoaded', function () {
         return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     }
 
+    // Una expresión por texto original, creada solo cuando ese texto aparece. No guarda valores.
+    const regexCache = new Map();
+
     function replaceText(element, translations) {
         const elements = element ? element.querySelectorAll('*') : document.querySelectorAll('*');
         const currentLang = currentLanguage();
+        const originals = Object.keys(translations);
 
         elements.forEach(el => {
             if (el.nodeName === 'SCRIPT' || el.nodeName === 'STYLE') return;
@@ -26,11 +30,15 @@ document.addEventListener('DOMContentLoaded', function () {
                     if (node._gtProcessedLang === currentLang) return;  // Aquí agregamos la verificación
 
                     let text = node.nodeValue;
-                    Object.keys(translations).forEach(original => {
-                        const regex = new RegExp(escapeRegex(original), 'g');
+                    originals.forEach(original => {
+                        // Sin coincidencia el reemplazo no cambia nada: se omite. Se evalúa sobre el
+                        // texto ya modificado para conservar los reemplazos encadenados.
+                        if (text.indexOf(original) === -1) return;
+                        let regex = regexCache.get(original);
+                        if (!regex) regexCache.set(original, regex = new RegExp(escapeRegex(original), 'g'));
                         text = text.replace(regex, translations[original]);
                     });
-                    node.nodeValue = text;
+                    if (text !== node.nodeValue) node.nodeValue = text;
                     node._gtProcessedLang = currentLang; // Marcar el nodo como procesado para este idioma
                 }
             });

@@ -3,7 +3,7 @@ Contributors: tuwebmaster
 Tags: gtranslate, manual translation, visual translator, translation override, visual translation
 Requires at least: 6.5
 Tested up to: 7.2
-Stable tag: 3.5.7
+Stable tag: 3.5.8
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -50,7 +50,7 @@ The **Pro Version** is a separate plugin that offers additional features for GTr
 - **Unlimited Visual Elements** translated without restrictions.
 - **All Languages Supported** simultaneously.
 - **CSV Import/Export**: Manage thousands of translations in Excel and upload them in seconds.
-- **SEO Title & Meta Translation**: Translate your `<title>` and `<meta description>` tags to rank every language on Google.
+- **Export Page Texts**: Download the visible text of a page as a CSV file, add your corrections and import it back.
 
 **[Discover GTranslate Visual Addon Pro here](https://tuwebmaster.com.ar/product/gtranslate-addon-pro/)**
 
@@ -110,6 +110,11 @@ Tu WebMaster provides web design, custom WordPress development, maintenance plan
 3. Live Result - See the custom-translated text immediately override the automatic translation.
 
 == Changelog ==
+
+= 3.5.8 =
+* Fixed translations being lost when two saves or imports ran at the same time. If another save takes too long, you are now asked to try again.
+* Reduced database queries on the front end by loading all language options at once.
+* Faster text replacement on pages with many translations.
 
 = 3.5.7 =
 * Tested compatibility with WordPress 7.2 (Release Candidate 4) and GTranslate 5.0.2.

@@ -52,16 +52,16 @@ function gt_addon_ajax_save_translation()
         return;
     }
 
-    $option_name  = 'gt_addon_translations_' . $lang;
-    $translations = get_option($option_name, []);
-    if (!is_array($translations)) $translations = [];
-
-    $translations = gt_addon_merge_permitted_translations($lang, [$original=>$translated]);
-    if (is_wp_error($translations)) {
-        wp_send_json_error(['message'=>$translations->get_error_message(),'code'=>$translations->get_error_code()],403);
+    $updated = gt_addon_with_translation_lock(function () use ($lang, $original, $translated) {
+        $translations = gt_addon_merge_permitted_translations($lang, [$original=>$translated]);
+        if (is_wp_error($translations)) return $translations;
+        return update_option('gt_addon_translations_' . $lang, $translations);
+    });
+    if (is_wp_error($updated)) {
+        $status = 'translation_busy' === $updated->get_error_code() ? 409 : 403;
+        wp_send_json_error(['message'=>$updated->get_error_message(),'code'=>$updated->get_error_code()],$status);
         return;
     }
-    $updated = update_option($option_name, $translations);
     if ($updated && function_exists('gt_addon_review_notice_increment_saved_count')) {
         gt_addon_review_notice_increment_saved_count();
     }

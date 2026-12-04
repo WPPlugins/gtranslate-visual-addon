@@ -66,10 +66,12 @@ add_action('admin_post_gt_addon_import_translations', function () {
         // Authorization and scalar validation happen before the atomic merge.
         $safe[$key]=$value;
     }
-    $merged = gt_addon_merge_permitted_translations($lang,$safe);
-    if (is_wp_error($merged)) wp_die(esc_html($merged->get_error_message()));
-
-    update_option('gt_addon_translations_' . $lang, $merged);
+    $result = gt_addon_with_translation_lock(function () use ($lang, $safe) {
+        $merged = gt_addon_merge_permitted_translations($lang,$safe);
+        if (is_wp_error($merged)) return $merged;
+        return update_option('gt_addon_translations_' . $lang, $merged);
+    });
+    if (is_wp_error($result)) wp_die(esc_html($result->get_error_message()));
 
     wp_safe_redirect(admin_url('admin.php?page=gt-addon&lang=' . $lang));
     exit;
