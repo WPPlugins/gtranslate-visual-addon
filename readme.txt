@@ -1,9 +1,9 @@
 === GTranslate Visual Addon ===
 Contributors: tuwebmaster
-Tags: gtranslate, translation, multilingual, manual translation, visual translator
+Tags: gtranslate, manual translation, visual translator, translation override, visual translation
 Requires at least: 6.5
-Tested up to: 7.1
-Stable tag: 3.5.6
+Tested up to: 7.2
+Stable tag: 3.5.7
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -110,6 +110,10 @@ Tu WebMaster provides web design, custom WordPress development, maintenance plan
 3. Live Result - See the custom-translated text immediately override the automatic translation.
 
 == Changelog ==
+
+= 3.5.7 =
+* Tested compatibility with WordPress 7.2 (Release Candidate 4) and GTranslate 5.0.2.
+* Updated the plugin directory tags.
 
 = 3.5.6 =
 * Fixed Filipino, Hebrew, and Javanese language aliases used by GTranslate so visual edits and Pro CSV exports use the correct language, including when an old googtrans cookie points elsewhere.
